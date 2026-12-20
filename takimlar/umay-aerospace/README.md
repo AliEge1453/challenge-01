@@ -3,10 +3,12 @@
 Dönen bir pervanenin sesini T3-GEM-O1 üzerinde, internetsiz işleyerek pervanenin **sağlam** mı
 yoksa **hasarlı** (kesik ya da kırık kanat) mı olduğunu söyleyen sistem.
 
-> **Durum (20 Aralık 2026):** Model ve test seti yalnızca **açık veriyle** kuruldu (kendi kayıt toplama
-> işi 14 Aralık'ta iptal edildi). Test seti, eğitimde hiç kullanılmayan bir drone'un kayıtlarından
-> oluşur. Model TIDL için derlendi (`model/tidl/`, tüm katmanlar C7x'te) ve bilgisayardaki TIDL
-> benzetiminde CPU ile aynı sonucu verdi; kartta henüz çalıştırılmadı. Aşağıdaki süreler bilgisayarda ölçüldü.
+> **Durum (20 Aralık 2026):** Model ve test seti yalnızca **açık veriyle** kuruldu. Test seti, eğitimde
+> hiç kullanılmayan bir drone'un ve bir motorun kayıtlarından oluşur. Model TIDL için derlendi
+> (`model/tidl/`, tüm katmanlar C7x'te) ve bilgisayardaki TIDL benzetiminde CPU ile aynı sonucu verdi.
+> **Takımın T3-GEM-O1 kartı yok**; T3'ten uzaktan erişim istendi, teslime kadar yanıt gelmedi. Bu yüzden
+> kod gerçek O1'de hiç çalıştırılmadı; demo videosu ve aşağıdaki süreler bilgisayarda (CPU) alındı.
+> Görüntü kolunun kodu repoda hazır, modeli henüz eğitilmedi (bkz. [Final planı](#final-planı)).
 
 ## Problem ve kullanım senaryosu
 
@@ -29,10 +31,13 @@ başarı iddia edilmez.
 - USB mikrofon (ses 16 kHz tek kanala indirgenir; `src/ses_girdi.py`)
 - Demo için: fırçasız motor + ESC + servo tester, sabit tezgâh, koruma kafesi; bir sağlam ve bir
   ucu kesilmiş pervane
-- Takımın kendi kartı yok; T3 Vakfı'nın uzaktan erişim kartı kullanılıyor (organizatörlerin forum
-  yanıtlarına göre kapsam içinde). Uzak kartta mikrofon olmadığı için ses dizüstü mikrofonundan alınıp
-  SSH ile karta aktarılır (`src/mikrofon_aktar.py` → kartta `src/canli_demo.py --stdin`); öznitelik
-  çıkarımı ve model kartta çalışır. Ayrıntı: [docs/DEMO.md](docs/DEMO.md).
+- Takımın kendi kartı yok. Organizatörlerin forum yanıtlarına göre T3 Vakfı'nın uzaktan erişim kartı
+  kapsam içinde; uzak kartta mikrofon olmadığı için ses bilgisayarın mikrofonundan alınıp SSH ile karta
+  aktarılacak şekilde araçlar hazır (`src/mikrofon_aktar.py` → kartta `src/canli_demo.py --stdin`;
+  ayrıntı [docs/DEMO.md](docs/DEMO.md)). Erişim teslime kadar gelmediği için bu yol henüz denenmedi.
+- Teslimdeki demo düzeneği: drone (fırçasız motor, sağlam pervane), bilgisayarın dahili mikrofon dizisi
+  (Windows "ses geliştirmeleri" kapalı; açıkken motor sesini gürültü sayıp siliyordu), kamera yalnızca
+  gösterim için (`--kamera-goster`).
 
 ## Kurulum ve çalıştırma
 
@@ -184,7 +189,40 @@ sınıfı hiç ayıramadığında (ileri uçuş, bazı devirler) ise ayar da iş
 
 ## Demo videosu
 
-Henüz çekilmedi. Çekim planı ve kontrol listesi: [docs/DEMO.md](docs/DEMO.md).
+**Video:** <https://youtu.be/X2b7hyO9fUg> (YouTube, liste dışı)
+
+Video ~85 sn'dir: kısa tanıtım kartları (proje, gerçek sağlam ve kesik pervane spektrogramları, görüntü
+kolu planı, kartın neden kullanılamadığı), ardından **kesintisiz canlı çekim** ve kapanış. Canlı çekimde
+`src/canli_demo.py --kamera-goster` bilgisayarda (CPU) çalışır: gerçek drone, sağlam pervane, canlı
+mikrofon. Önce sağlam pervaneyle referans alınır, karar **SAĞLAM**; motor durunca **SES YOK**.
+
+Dürüstçe belirtmemiz gerekenler:
+- Kart olmadığı için canlı çekim O1'de değil, bilgisayarda yapıldı.
+- Kesik pervanemiz kalmadığı için hasarlı durum videoda **canlı** gösterilemedi. Hasarlı sınıfın
+  başarısı test setiyle ölçüldü (yukarıda); görülmemiş BLDC motor M2'nin sağlam ve kesik pervane
+  kayıtlarıyla `canli_demo.py --wav` denemesinde 1400, 1450, 1650, 1850 ve 2000 devirde karar
+  SAĞLAM → PERVANE HASARLI olarak doğru değişti.
+- Kamera penceresi yalnızca gösterim içindir; kararlar sesten verilir.
+- Tanıtım kartları ve kurgu (yalnızca baş/son kırpma, kartların eklenmesi) Claude ile hazırlandı,
+  seslendirme ElevenLabs ile yapıldı. Canlı çekimin içi kesilmedi.
+
+Çekim planı ve kontrol listesi: [docs/DEMO.md](docs/DEMO.md).
+
+## Final planı
+
+Finale kalınırsa 21 Ocak 2027'ye kadar yapılacaklar:
+- **Kart:** Kodu gerçek O1'de çalıştırmak (`docs/KART_KOMUTLARI.md`), TIDL ile CPU arasındaki gecikme
+  farkını kartta ölçüp buraya yazmak.
+- **Kendi düzeneğimiz:** Sağlam ve kesik pervaneyle, farklı devirlerde kayıt; modeli bu kayıtlarla
+  ince ayarlamak ve hasarlı durumu canlı göstermek.
+- **Görüntü kolu (kod hazır, model yok):** dönen pervanenin disk izi (`src/goruntu_*.py`,
+  `training/goruntu_egit.py`; kanat ucuna bant ile) ve uçuş öncesi duran pervane fotoğrafı
+  (`src/foto_*.py`, `training/foto_egit.py`, `training/foto_donustur.py`). Açık görüntü verisi
+  bulunamadı; kendi kayıtlarımızla eğitilecek.
+- **Titreşim kolu:** O1'deki ICM-20948 IMU motor tezgâhına bağlanarak; açık DronePropB titreşim
+  verisiyle (Mendeley, CC BY 4.0) ön eğitim. Uzaktan erişim kartının IMU'su düzeneğe bağlı olmadığı
+  için bu teslimde yapılmadı.
+- Ses, görüntü ve titreşim kararlarının birleştirilmesi.
 
 ## Bu yarışmadaki katkı
 
@@ -193,8 +231,8 @@ Proje bu yarışma için geliştirilmiştir.
 ## Kullanılan yapay zekâ araçları
 
 Claude (Anthropic): literatür ve açık veri seti araştırması, kod yazımı (veri hazırlama, öznitelik
-çıkarımı, eğitim ve değerlendirme betikleri), belgelerin taslağı. Tüm çıktılar takım tarafından
-incelenmektedir.
+çıkarımı, eğitim ve değerlendirme betikleri), belgelerin taslağı, demo videosunun tanıtım kartları ve
+kurgusu. ElevenLabs: demo videosunun seslendirmesi. Tüm çıktılar takım tarafından incelenmektedir.
 
 ## Takım ve lisans
 

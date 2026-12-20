@@ -3,3 +3,5 @@ veri/
 __pycache__/
 # Kamera konumuna ozel pervane diski kutusu (her duzenekte yeniden secilir)
 roi.json
+# Canli demo provalarinin gunlukleri
+prova*.csv

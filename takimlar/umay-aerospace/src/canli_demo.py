@@ -74,8 +74,11 @@ class ArecordKaynak:
 class SoundDeviceKaynak:
     def __init__(self, cihaz):
         import sounddevice as sd
-        self.s = sd.InputStream(samplerate=SR, channels=1, dtype="float32",
-                                device=None if cihaz in ("", "default") else cihaz)
+        if cihaz in ("", "default"):
+            cihaz = None
+        elif str(cihaz).isdigit():  # python src/mikrofon_aktar.py --liste'deki numara
+            cihaz = int(cihaz)
+        self.s = sd.InputStream(samplerate=SR, channels=1, dtype="float32", device=cihaz)
         self.s.start()
         self.ad = f"sounddevice {cihaz}"
 
