@@ -1,0 +1,190 @@
+{
+  "onbellek": "E:\\pervanegoz_veri\\_onbellek\\gorev_a_bldc",
+  "siniflar": [
+    "saglam",
+    "pervane_hasarli"
+  ],
+  "epok": 12,
+  "hucre": 6000,
+  "deneyler": {
+    "ana": {
+      "egitim_kaynaklari": [
+        "tii",
+        "kaist",
+        "bldc"
+      ],
+      "en_iyi_dogrulama_f1": 0.9604508947787986,
+      "gecmis": [
+        {
+          "epok": 1,
+          "kayip": 0.3166926232352853,
+          "dogrulama_f1": 0.9220046426706091,
+          "dogrulama_f1_kaist": 0.8475680867270173,
+          "dogrulama_f1_tii": 0.9964411986142009
+        },
+        {
+          "epok": 2,
+          "kayip": 0.18822229962795972,
+          "dogrulama_f1": 0.942728364791972,
+          "dogrulama_f1_kaist": 0.8861647229272073,
+          "dogrulama_f1_tii": 0.9992920066567368
+        },
+        {
+          "epok": 3,
+          "kayip": 0.17303346134722233,
+          "dogrulama_f1": 0.9604508947787986,
+          "dogrulama_f1_kaist": 0.9246634277384971,
+          "dogrulama_f1_tii": 0.9962383618191002
+        },
+        {
+          "epok": 4,
+          "kayip": 0.158731525875628,
+          "dogrulama_f1": 0.9579514829256471,
+          "dogrulama_f1_kaist": 0.9159029658512943,
+          "dogrulama_f1_tii": 1.0
+        },
+        {
+          "epok": 5,
+          "kayip": 0.15466985186561943,
+          "dogrulama_f1": 0.944416767357302,
+          "dogrulama_f1_kaist": 0.8967853930606888,
+          "dogrulama_f1_tii": 0.9920481416539151
+        },
+        {
+          "epok": 6,
+          "kayip": 0.14960477272048592,
+          "dogrulama_f1": 0.9280713996750514,
+          "dogrulama_f1_kaist": 0.8561427993501027,
+          "dogrulama_f1_tii": 1.0
+        },
+        {
+          "epok": 7,
+          "kayip": 0.14528971942141652,
+          "dogrulama_f1": 0.9412071832536998,
+          "dogrulama_f1_kaist": 0.8824143665073996,
+          "dogrulama_f1_tii": 1.0
+        },
+        {
+          "epok": 8,
+          "kayip": 0.14147088037803768,
+          "dogrulama_f1": 0.9402039520238704,
+          "dogrulama_f1_kaist": 0.8806440404298026,
+          "dogrulama_f1_tii": 0.9997638636179382
+        },
+        {
+          "epok": 9,
+          "kayip": 0.13826568748801946,
+          "dogrulama_f1": 0.9452645709525594,
+          "dogrulama_f1_kaist": 0.8928842865285959,
+          "dogrulama_f1_tii": 0.997644855376523
+        },
+        {
+          "epok": 10,
+          "kayip": 0.1359348619543016,
+          "dogrulama_f1": 0.9446455587664992,
+          "dogrulama_f1_kaist": 0.8892911175329986,
+          "dogrulama_f1_tii": 1.0
+        },
+        {
+          "epok": 11,
+          "kayip": 0.13278930386528373,
+          "dogrulama_f1": 0.9420994161156198,
+          "dogrulama_f1_kaist": 0.8841988322312394,
+          "dogrulama_f1_tii": 1.0
+        },
+        {
+          "epok": 12,
+          "kayip": 0.13194230116903782,
+          "dogrulama_f1": 0.9380491287069064,
+          "dogrulama_f1_kaist": 0.8760982574138126,
+          "dogrulama_f1_tii": 1.0
+        }
+      ],
+      "test": {
+        "bldc": {
+          "pencere": 320,
+          "makro_f1": 0.7632728341389758,
+          "dogruluk": 0.771875,
+          "karisiklik": [
+            [
+              154,
+              6
+            ],
+            [
+              67,
+              93
+            ]
+          ],
+          "alt_sinif_hasarli_orani": {
+            "healthy": 0.0375,
+            "propeller": 0.5813
+          }
+        },
+        "kaist": {
+          "pencere": 9600,
+          "makro_f1": 0.7531779353241995,
+          "dogruluk": 0.7725,
+          "karisiklik": [
+            [
+              2365,
+              1235
+            ],
+            [
+              949,
+              5051
+            ]
+          ],
+          "alt_sinif_hasarli_orani": {
+            "MF1": 0.528,
+            "MF2": 0.5,
+            "MF3": 0.504,
+            "MF4": 0.388,
+            "N": 0.3431,
+            "PC1": 0.808,
+            "PC2": 0.9973,
+            "PC3": 0.8453,
+            "PC4": 0.7167
+          }
+        },
+        "tii": {
+          "pencere": 8152,
+          "makro_f1": 0.9994263710028571,
+          "dogruluk": 0.9995093228655545,
+          "karisiklik": [
+            [
+              2524,
+              0
+            ],
+            [
+              4,
+              5624
+            ]
+          ],
+          "alt_sinif_hasarli_orani": {
+            "1_broken": 0.9981,
+            "2_broken": 1.0,
+            "3_broken": 1.0,
+            "4_broken": 1.0,
+            "normal": 0.0
+          },
+          "kayit": {
+            "sayi": 66,
+            "makro_f1": 1.0,
+            "karisiklik": [
+              [
+                20,
+                0
+              ],
+              [
+                0,
+                46
+              ]
+            ]
+          }
+        }
+      },
+      "onnx_fark": 7.152557373046875e-07
+    }
+  },
+  "parametre_sayisi": 79378
+}

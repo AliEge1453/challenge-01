@@ -1,0 +1,10 @@
+*.sh text eol=lf
+*.py text eol=lf
+*.wav binary
+*.onnx binary
+*.pt binary
+*.npy binary
+*.npz binary
+*.bin binary
+*.jpg binary
+*.png binary

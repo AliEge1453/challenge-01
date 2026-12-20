@@ -1,0 +1,225 @@
+{
+  "veri": {
+    "pencere": 17651,
+    "kayit": 293,
+    "sinif_basina_pencere": [
+      4907,
+      4248,
+      4181,
+      4315
+    ],
+    "siniflar": [
+      "normal",
+      "1_broken",
+      "2_broken",
+      "3_4_broken"
+    ]
+  },
+  "temel_model": {
+    "kayit_bazli": {
+      "makro_f1_4sinif": 0.9729898637206207,
+      "dengeli_dogruluk_4sinif": 0.9729343362068421,
+      "makro_f1_saglam_kirik": 0.997600499432485,
+      "karisiklik_4sinif": [
+        [
+          4889,
+          10,
+          4,
+          4
+        ],
+        [
+          10,
+          4153,
+          85,
+          0
+        ],
+        [
+          3,
+          25,
+          3968,
+          185
+        ],
+        [
+          3,
+          1,
+          131,
+          4180
+        ]
+      ]
+    },
+    "yapilandirma_bazli": {
+      "makro_f1_4sinif": 0.7535889505588471,
+      "dengeli_dogruluk_4sinif": 0.7521267046521127,
+      "makro_f1_saglam_kirik": 0.9902575851631144,
+      "karisiklik_4sinif": [
+        [
+          4892,
+          9,
+          2,
+          4
+        ],
+        [
+          113,
+          3059,
+          1076,
+          0
+        ],
+        [
+          8,
+          935,
+          2298,
+          940
+        ],
+        [
+          3,
+          3,
+          1108,
+          3201
+        ]
+      ]
+    }
+  },
+  "cnn": {
+    "ayrim": "yapilandirma",
+    "dogrulama": {
+      "makro_f1_4sinif": 0.7126881097550124,
+      "dengeli_dogruluk_4sinif": 0.7327895369204156,
+      "makro_f1_saglam_kirik": 1.0,
+      "karisiklik_4sinif": [
+        [
+          1231,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          227,
+          845,
+          0
+        ],
+        [
+          0,
+          91,
+          1354,
+          39
+        ],
+        [
+          0,
+          5,
+          557,
+          2350
+        ]
+      ]
+    },
+    "gecmis": [
+      {
+        "epok": 1,
+        "kayip": 0.6932371968853813,
+        "makro_f1_4sinif": 0.5495900245576539,
+        "dengeli_dogruluk_4sinif": 0.5768836380406304,
+        "makro_f1_saglam_kirik": 0.9992528718817476
+      },
+      {
+        "epok": 2,
+        "kayip": 0.3295293891839166,
+        "makro_f1_4sinif": 0.41923025127086483,
+        "dengeli_dogruluk_4sinif": 0.4796167733280518,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 3,
+        "kayip": 0.27776758380402955,
+        "makro_f1_4sinif": 0.38896981455040724,
+        "dengeli_dogruluk_4sinif": 0.5150850122315027,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 4,
+        "kayip": 0.26407725548465555,
+        "makro_f1_4sinif": 0.6713010081863178,
+        "dengeli_dogruluk_4sinif": 0.6813659226931896,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 5,
+        "kayip": 0.24751102323511207,
+        "makro_f1_4sinif": 0.4652953050896069,
+        "dengeli_dogruluk_4sinif": 0.516393724024497,
+        "makro_f1_saglam_kirik": 0.9995026980062192
+      },
+      {
+        "epok": 6,
+        "kayip": 0.24180996842502764,
+        "makro_f1_4sinif": 0.47366325577890844,
+        "dengeli_dogruluk_4sinif": 0.5188157510962706,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 7,
+        "kayip": 0.2374339796619053,
+        "makro_f1_4sinif": 0.6645638612294044,
+        "dengeli_dogruluk_4sinif": 0.6768176952940048,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 8,
+        "kayip": 0.22804176589709463,
+        "makro_f1_4sinif": 0.6502495785182233,
+        "dengeli_dogruluk_4sinif": 0.6749481553718036,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 9,
+        "kayip": 0.22591620866533088,
+        "makro_f1_4sinif": 0.6203075781188183,
+        "dengeli_dogruluk_4sinif": 0.6751371934000947,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 10,
+        "kayip": 0.22302123577687058,
+        "makro_f1_4sinif": 0.6318170640576346,
+        "dengeli_dogruluk_4sinif": 0.6715986597182035,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 11,
+        "kayip": 0.22029192778339693,
+        "makro_f1_4sinif": 0.6945772982424967,
+        "dengeli_dogruluk_4sinif": 0.7163142405327706,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 12,
+        "kayip": 0.21662753944504948,
+        "makro_f1_4sinif": 0.6993098890142073,
+        "dengeli_dogruluk_4sinif": 0.7263514611268765,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 13,
+        "kayip": 0.21565157286088077,
+        "makro_f1_4sinif": 0.6869402968640608,
+        "dengeli_dogruluk_4sinif": 0.7116140138902213,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 14,
+        "kayip": 0.2141803325615807,
+        "makro_f1_4sinif": 0.7102960541006448,
+        "dengeli_dogruluk_4sinif": 0.7325006972575439,
+        "makro_f1_saglam_kirik": 1.0
+      },
+      {
+        "epok": 15,
+        "kayip": 0.21428256022007122,
+        "makro_f1_4sinif": 0.7126881097550124,
+        "dengeli_dogruluk_4sinif": 0.7327895369204156,
+        "makro_f1_saglam_kirik": 1.0
+      }
+    ],
+    "onnx_fark": 2.384185791015625e-06,
+    "parametre_sayisi": 79572
+  }
+}

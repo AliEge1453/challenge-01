@@ -1,0 +1,54 @@
+{
+  "veri": "sentetik_egitim",
+  "en_iyi_dogrulama_makro_f1": 1.0,
+  "gecmis": [
+    {
+      "epok": 1,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 2,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 3,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 4,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 5,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 6,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 7,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 8,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 9,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 10,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 11,
+      "dogrulama_makro_f1": 1.0
+    },
+    {
+      "epok": 12,
+      "dogrulama_makro_f1": 1.0
+    }
+  ]
+}

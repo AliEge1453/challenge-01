@@ -1,0 +1,3 @@
+# Ek Python paketleri, sürümleriyle (paket==sürüm). Referans ortamda hazır gelen paketleri yazmanıza gerek yoktur.
+# degerlendir.sh yalnızca numpy ve onnxruntime kullanır; ikisi de referans ortamdaki Edge AI paketiyle gelir.
+# Bu yüzden ek paket yok. Veri toplama ve eğitim araçlarının bağımlılıkları training/requirements-egitim.txt'dedir.

@@ -1,0 +1,10 @@
+# Veri toplama (src/kayit.py, src/kalibrasyon.py, src/fps_test.py, src/telefon_al.py) ve eğitim (training/) için.
+# Kartta değerlendirme için gerekmez.
+numpy==2.3.5
+scipy==1.18.1
+opencv-python==5.1.0.95
+sounddevice  # yalnızca kayıt için; bu bilgisayarda kurulu değil, sürümü kartta sabitlenecek
+scikit-learn==1.9.1
+torch==2.14.0
+onnx==1.23.2
+onnxruntime==1.32.0

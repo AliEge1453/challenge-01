@@ -1,0 +1,47 @@
+{
+  "pencere_sn": 0.5,
+  "ornekleme_hz": 16000,
+  "n_fft": 2048,
+  "atlama": 96,
+  "mel_boyut": 64,
+  "tohum": 0,
+  "tii_test": [
+    "1_broken/1000",
+    "2_broken/1100",
+    "3_4_broken/3_broken/1110",
+    "3_4_broken/4_broken/1111/cw_f8"
+  ],
+  "tii_dogrulama": [
+    "1_broken/0100",
+    "2_broken/1010",
+    "3_4_broken/3_broken/1101",
+    "3_4_broken/4_broken/1111/ccw_f8"
+  ],
+  "kaist": "test = drone C; dogrulama = A,B yon CC; egitim = A,B diger yonler; yalnizca mic1",
+  "bldc": "test = motor M2",
+  "pencere_sayisi": {
+    "bldc/egitim/-1": 140,
+    "bldc/egitim/0": 280,
+    "bldc/egitim/1": 120,
+    "bldc/test/0": 160,
+    "bldc/test/1": 160,
+    "kaist/dogrulama/-1": 378,
+    "kaist/dogrulama/0": 1200,
+    "kaist/dogrulama/1": 2080,
+    "kaist/egitim/-1": 1622,
+    "kaist/egitim/0": 6000,
+    "kaist/egitim/1": 9920,
+    "kaist/test/-1": 1000,
+    "kaist/test/0": 3600,
+    "kaist/test/1": 6000,
+    "tii/dogrulama/0": 1305,
+    "tii/dogrulama/1": 5601,
+    "tii/egitim/0": 5979,
+    "tii/egitim/1": 14123,
+    "tii/test/0": 2524,
+    "tii/test/1": 5628
+  },
+  "atlanan_dosya": 0,
+  "atlanan_ornek": [],
+  "sure_sn": 117
+}

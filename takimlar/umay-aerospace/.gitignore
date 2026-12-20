@@ -1,0 +1,5 @@
+# Ham kayitlar repoya girmez (yalnizca test pervanelerinin kisa kesitleri test-seti/ altina konur)
+veri/
+__pycache__/
+# Kamera konumuna ozel pervane diski kutusu (her duzenekte yeniden secilir)
+roi.json
