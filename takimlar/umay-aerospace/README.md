@@ -47,6 +47,8 @@ pip install -r requirements.txt
 # Uygulamayı çalıştırma: USB mikrofondan canlı karar (önce 6 sn sağlam referans ayarı)
 sudo apt install alsa-utils && arecord -l
 python3 src/canli_demo.py --cihaz plughw:1,0
+# Demo videosu için: ayrı pencerede canlı kamera görüntüsü ve üstünde karar şeridi (yalnızca gösterim)
+python3 src/canli_demo.py --kamera-goster
 
 # Uzaktan erişim kartında (mikrofonsuz): dizüstünde çalıştırılır, ses SSH ile karta gider
 python src/mikrofon_aktar.py --ssh <kullanici>@<sunucu> --uzak-dizin challenge-01/takimlar/umay-aerospace

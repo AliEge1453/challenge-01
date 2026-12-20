@@ -332,6 +332,70 @@ class Ekran:
         print("\n".join(s + "\033[K" for s in cikti) + "\033[J", flush=True)
 
 
+class KameraOnizleme:
+    """Ayri bir pencerede canli kamera goruntusu ve ustunde karar seridi (demo videosu icin).
+
+    Yalnizca gosterir: goruntu kaydedilmez, modele verilmez (ses modunda karar sesten gelir).
+    """
+    RENK = {YESIL: (70, 150, 60), KIRMIZI: (45, 45, 200), SARI: (30, 170, 225), GRI: (120, 120, 120)}
+
+    def __init__(self, no, baslik):
+        import threading
+
+        import cv2
+        self.cv2 = cv2
+        arka = cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_ANY
+        self.cap = cv2.VideoCapture(no, arka)
+        if not self.cap.isOpened():
+            self.cap = cv2.VideoCapture(no)
+        if not self.cap.isOpened():
+            raise SystemExit(f"--kamera-goster: kamera {no} acilamadi")
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+        self.durum, self.renk, self.alt = "BASLIYOR", GRI, ""
+        self.baslik = baslik
+        self.calis = True
+        self.is_parcacigi = threading.Thread(target=self._dongu, daemon=True)
+        self.is_parcacigi.start()
+
+    def guncelle(self, durum, renk, alt=""):
+        self.durum, self.renk, self.alt = durum, renk, alt
+
+    def _dongu(self):
+        cv2 = self.cv2
+        while self.calis:
+            ok, k = self.cap.read()
+            if not ok:
+                time.sleep(0.05)
+                continue
+            h, w = k.shape[:2]
+            bant = max(60, h // 8)
+            cv2.rectangle(k, (0, 0), (w, bant), self.RENK.get(self.renk, (120, 120, 120)), -1)
+            olcek = bant / 70.0
+            (tw, th), _ = cv2.getTextSize(self.durum, cv2.FONT_HERSHEY_DUPLEX, olcek, max(2, int(olcek * 2)))
+            cv2.putText(k, self.durum, ((w - tw) // 2, (bant + th) // 2), cv2.FONT_HERSHEY_DUPLEX, olcek,
+                        (255, 255, 255), max(2, int(olcek * 2)), cv2.LINE_AA)
+            satirlar = [s for s in (self.baslik, self.alt) if s]
+            if satirlar:
+                yazi = 0.5 * olcek
+                satir_h = int(34 * yazi) + 10
+                y0 = h - satir_h * len(satirlar) - 8
+                alan = k[y0:h].astype(np.float32)
+                k[y0:h] = (alan * 0.35).astype(np.uint8)  # alt seritte koyu zemin, yazi okunsun
+                for i, satir in enumerate(satirlar):
+                    cv2.putText(k, satir, (14, y0 + satir_h * (i + 1) - 6), cv2.FONT_HERSHEY_SIMPLEX, yazi,
+                                (255, 255, 255), 2, cv2.LINE_AA)
+            self.son_kare = k
+            cv2.imshow("PervaneGoz", k)
+            cv2.waitKey(1)
+
+    def kapat(self):
+        self.calis = False
+        self.is_parcacigi.join(timeout=2)
+        self.cap.release()
+        self.cv2.destroyAllWindows()
+
+
 def cubuk(deger, ust, genislik=30):
     dolu = int(round(max(0.0, min(1.0, deger / ust)) * genislik))
     return "[" + "#" * dolu + "-" * (genislik - dolu) + "]"
@@ -364,6 +428,8 @@ def main():
                    help="--goruntu --kamera: pervane diski kutusu (src/kamera_kayit.py --roi-sec)")
     p.add_argument("--npy", nargs="+", help="--goruntu: kamera yerine kayitli klipler")
     p.add_argument("--fps", type=float, default=15.0, help="--goruntu: kare hizi (stdin/npy icin)")
+    p.add_argument("--kamera-goster", type=int, metavar="NO", nargs="?", const=0,
+                   help="ayri pencerede canli kamera goruntusu + karar seridi (yalnizca gosterim; varsayilan kamera 0)")
     p.add_argument("--ekran", choices=["tam", "satir"], default="tam" if sys.stdout.isatty() else "satir")
     p.add_argument("--gunluk", help="her karari bu CSV dosyasina yaz")
     p.add_argument("--sure", type=float, default=0, help="bu kadar saniye sonra dur (0: Ctrl+C'ye kadar)")
@@ -379,6 +445,18 @@ def main():
     model, kaynak, ADIM_SN_ = isleyici.model, isleyici.kaynak, isleyici.adim_sn
     i_h, i_s = model.siniflar.index("pervane_hasarli"), model.siniflar.index("saglam")
     ekran = Ekran(a.ekran == "tam", model.saglayici, kaynak.ad)
+    onizleme = None
+    if a.kamera_goster is not None:
+        if (a.goruntu or a.foto) and not (a.stdin or a.npy) and a.kamera == a.kamera_goster:
+            raise SystemExit("--kamera-goster ayni kamerayi --goruntu/--foto girdisiyle paylasamaz")
+        hiz = "TIDL" if model.saglayici == "TIDLExecutionProvider" else "CPU"
+        onizleme = KameraOnizleme(a.kamera_goster, f"PervaneGoz | model: {hiz} | cihaz: {CIHAZ}")
+        _ciz = ekran.ciz
+
+        def ciz(durum, renk, satirlar, kisa):
+            onizleme.guncelle(durum, renk, satirlar[0].strip() if satirlar else "")
+            _ciz(durum, renk, satirlar, kisa)
+        ekran.ciz = ciz
     t = 0.0
 
     def adim():
@@ -474,6 +552,8 @@ def main():
         pass
     finally:
         kaynak.kapat()
+        if onizleme:
+            onizleme.kapat()
         if gunluk:
             gunluk_dosya.close()
     print(SIFIR)
