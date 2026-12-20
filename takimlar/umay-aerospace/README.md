@@ -197,7 +197,7 @@ incelenmektedir.
 ## Takım ve lisans
 
 - **Takım:** Umay Aerospace
-- **Takım Kaptanı:** (GitHub kullanıcı adı eklenecek)
+- **Takım Kaptanı:** [@AliEge1453](https://github.com/AliEge1453)
 - **Üyeler:** (GitHub kullanıcı adları eklenecek)
 - **Danışman:** (var / yok)
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
