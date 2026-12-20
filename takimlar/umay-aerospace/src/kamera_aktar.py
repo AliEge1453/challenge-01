@@ -8,6 +8,7 @@ KARTTA hesaplanir; kartin ekrani bu terminalde gorunur. Bilgisayarda bir onizlem
 
     python src/kamera_aktar.py --ssh kullanici@sunucu --uzak-dizin challenge-01/takimlar/umay-aerospace
     python src/kamera_aktar.py --yerel                  # kart yerine bu bilgisayarda dene
+    python src/kamera_aktar.py --foto --ssh ...         # duran pervane (kadrajin ortasi, roi gerekmez)
     python src/kamera_aktar.py --yerel -- --ayarsiz     # -- sonrasi canli_demo.py'ye gecer
 
 Gereken: pip install opencv-python numpy
@@ -35,16 +36,27 @@ def main():
     p.add_argument("--kamera", type=int, default=0)
     p.add_argument("--genislik", type=int, default=640)
     p.add_argument("--yukseklik", type=int, default=480)
-    p.add_argument("--fps", type=int, default=15, help="gonderilen kare hizi (kayittaki fps'e yakin olsun)")
+    p.add_argument("--fps", type=int, help="gonderilen kare hizi (goruntu 15, foto 4)")
     p.add_argument("--roi", default=VARSAYILAN_ROI)
+    p.add_argument("--foto", action="store_true",
+                   help="duran pervane (ucus oncesi kontrol): kadrajin ortasi, renkli; roi.json gerekmez")
     p.add_argument("--onizlemesiz", action="store_true", help="kamera penceresini acma")
     baglanti_argumanlari(p)
     a = p.parse_args()
+    a.fps = a.fps or (4 if a.foto else 15)
 
-    kutu = roi_oku(a.roi)
-    if kutu is None:
-        raise SystemExit(f"{a.roi} yok: once python src/kamera_kayit.py --roi-sec")
-    komut = demo_komutu(a, ["--goruntu", "--stdin", "--fps", str(a.fps)])
+    if a.foto:
+        import foto_girdi as FG
+        kutu = None
+        isle = lambda k: FG.on_isle(k).tobytes()  # noqa: E731
+        mod = ["--foto", "--stdin", "--fps", str(a.fps)]
+    else:
+        kutu = roi_oku(a.roi)
+        if kutu is None:
+            raise SystemExit(f"{a.roi} yok: once python src/kamera_kayit.py --roi-sec")
+        isle = lambda k: GG.on_isle(k, kutu).tobytes()  # noqa: E731
+        mod = ["--goruntu", "--stdin", "--fps", str(a.fps)]
+    komut = demo_komutu(a, mod)
     cap = kamera_ac(a.kamera, a.genislik, a.yukseklik, 30)
     if os.name == "nt":
         os.system("")  # ANSI renkleri
@@ -76,11 +88,16 @@ def main():
             if simdi >= sonraki:  # kameranin fps'i ne olursa olsun --fps'te gonder
                 sonraki = max(sonraki + aralik, simdi)
                 try:
-                    kuyruk.put_nowait(GG.on_isle(kare, kutu).tobytes())
+                    kuyruk.put_nowait(isle(kare))
                 except queue.Full:
                     dusen[0] += 1
             if not a.onizlemesiz:
-                x0, y0, k = GG.kutu_kare(kutu, kare.shape[1], kare.shape[0])
+                if kutu is None:  # foto: ortadaki kare (foto_girdi.on_isle, oran 0.9)
+                    h, w = kare.shape[:2]
+                    k = int(min(h, w) * 0.9)
+                    x0, y0 = (w - k) // 2, (h - k) // 2
+                else:
+                    x0, y0, k = GG.kutu_kare(kutu, kare.shape[1], kare.shape[0])
                 cv2.rectangle(kare, (x0, y0), (x0 + k, y0 + k), (0, 255, 0), 2)
                 cv2.putText(kare, "PervaneGoz kamera -> O1", (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
                 cv2.imshow("PervaneGoz kamera", kare)

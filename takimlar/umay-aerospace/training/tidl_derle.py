@@ -45,6 +45,22 @@ def goruntu_kalibrasyon_girdileri(kok, adet):
     return girdiler[:adet]
 
 
+def foto_kalibrasyon_girdileri(kok, adet):
+    """<kok>/<sinif>/*.npy (N,128,128,3) EGITIM kareleri -> foto modeli girdileri."""
+    import foto_girdi as FG
+    girdiler = []
+    for sinif in sorted(os.listdir(kok)):
+        klasor = os.path.join(kok, sinif)
+        if not os.path.isdir(klasor):
+            continue
+        for ad in sorted(os.listdir(klasor)):
+            if ad.endswith(".npy"):
+                girdiler += [FG.model_girdisi(k) for k in np.load(os.path.join(klasor, ad))]
+    rng = np.random.default_rng(0)
+    rng.shuffle(girdiler)
+    return girdiler[:adet]
+
+
 def kalibrasyon_girdileri(kok, adet):
     girdiler = []
     for sinif in sorted(os.listdir(kok)):
@@ -85,16 +101,18 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--goruntu", action="store_true",
                    help="goruntu modelini derle (model/pervanegoz_goruntu.onnx -> model/tidl_goruntu)")
+    p.add_argument("--foto", action="store_true",
+                   help="foto modelini derle (model/pervanegoz_foto.onnx -> model/tidl_foto)")
     p.add_argument("--model")
-    p.add_argument("--kalibrasyon", help="egitim verisi: <kok>/<sinif>/*.wav (goruntu: *.npy)")
+    p.add_argument("--kalibrasyon", help="egitim verisi: <kok>/<sinif>/*.wav (goruntu/foto: *.npy)")
     p.add_argument("--cikti")
     p.add_argument("--kare", type=int, default=64, help="kalibrasyon ornegi sayisi")
     p.add_argument("--bit", type=int, default=8, choices=[8, 16])
     a = p.parse_args()
-    ad = "goruntu" if a.goruntu else "ses"
+    ad = "foto" if a.foto else "goruntu" if a.goruntu else "ses"
     a.model = a.model or os.path.join(KOK, "model", f"pervanegoz_{ad}.onnx")
-    a.kalibrasyon = a.kalibrasyon or os.path.join(KOK, "training", "kalibrasyon_goruntu" if a.goruntu else "kalibrasyon")
-    a.cikti = a.cikti or os.path.join(KOK, "model", "tidl_goruntu" if a.goruntu else "tidl")
+    a.kalibrasyon = a.kalibrasyon or os.path.join(KOK, "training", "kalibrasyon" if ad == "ses" else f"kalibrasyon_{ad}")
+    a.cikti = a.cikti or os.path.join(KOK, "model", "tidl" if ad == "ses" else f"tidl_{ad}")
 
     araclar = os.environ.get("TIDL_TOOLS_PATH")
     if not araclar or not os.path.isdir(araclar):
@@ -109,7 +127,8 @@ def main():
     if os.path.isdir(a.cikti):
         shutil.rmtree(a.cikti)
     os.makedirs(a.cikti)
-    girdiler = (goruntu_kalibrasyon_girdileri if a.goruntu else kalibrasyon_girdileri)(a.kalibrasyon, a.kare)
+    girdiler = {"foto": foto_kalibrasyon_girdileri, "goruntu": goruntu_kalibrasyon_girdileri,
+                "ses": kalibrasyon_girdileri}[ad](a.kalibrasyon, a.kare)
     if not girdiler:
         raise SystemExit(f"{a.kalibrasyon} altinda kalibrasyon verisi yok")
     print(f"{len(girdiler)} kalibrasyon girdisi", flush=True)

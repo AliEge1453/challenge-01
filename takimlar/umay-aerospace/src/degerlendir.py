@@ -35,6 +35,44 @@ def makro_f1(dogru, tahmin, k):
     return float(np.mean(f1)), f1, m
 
 
+def foto_degerlendir(test_seti, siniflar, satirlar):
+    """Foto kolu (varsa): test-seti/foto/<sinif>/*.png|jpg, duran pervane. ek_metrikler 'foto_' onekli."""
+    kok = os.path.join(test_seti, "foto")
+    if not os.path.isdir(kok):
+        return {}
+    from foto_cikarim import FotoSiniflandirici, model_var
+    if not model_var():
+        print("UYARI: test-seti/foto var ama model/pervanegoz_foto.onnx yok; atlandi", file=sys.stderr)
+        return {}
+    model = FotoSiniflandirici()
+    print(f"Foto modeli saglayicisi: {model.saglayici}")
+    dogru, tahmin = [], []
+    for i, sinif in enumerate(siniflar):
+        klasor = os.path.join(kok, sinif)
+        if not os.path.isdir(klasor):
+            continue
+        for ad in sorted(os.listdir(klasor)):
+            if not ad.lower().endswith((".png", ".jpg", ".jpeg")):
+                continue
+            t, olas = model.dosya_tahmin(os.path.join(klasor, ad))
+            dogru.append(i); tahmin.append(siniflar.index(t))
+            satirlar.append([f"foto/{sinif}/{ad}", sinif, t] + [f"{v:.4f}" for v in olas])
+    if not dogru:
+        return {}
+    f1, sinif_f1, m = makro_f1(dogru, tahmin, len(siniflar))
+    sureler = np.array(model.toplam_ms)
+    print(f"Foto: makro F1 {f1:.4f}, karisiklik {m.tolist()}")
+    return {
+        "foto_makro_F1": round(f1, 4),
+        "foto_dogruluk": round(float(np.mean(np.array(dogru) == np.array(tahmin))), 4),
+        **{f"foto_F1_{s}": round(v, 4) for s, v in zip(siniflar, sinif_f1)},
+        "foto_ornek": len(dogru),
+        "foto_fps": round(float(1000.0 / sureler.mean()), 1),
+        "foto_model_gecikme_ort_ms": round(float(np.mean(model.model_ms)), 3),
+        "foto_tidl_hizlandirici": 1 if model.saglayici == "TIDLExecutionProvider" else 0,
+    }
+
+
 def goruntu_degerlendir(test_seti, siniflar, satirlar):
     """Goruntu kolu (varsa): test-seti/goruntu/<sinif>/*.npz, anahtar 'kareler' (T,128,128) uint8.
 
@@ -143,6 +181,9 @@ def main():
     goruntu = goruntu_degerlendir(a.test_seti, test_siniflari, satirlar)
     if goruntu:
         sonuc["ek_metrikler"].update(goruntu)
+    foto = foto_degerlendir(a.test_seti, test_siniflari, satirlar)
+    if foto:
+        sonuc["ek_metrikler"].update(foto)
     with open(os.path.join(a.cikti, "sonuc.json"), "w", encoding="utf-8") as f:
         json.dump(sonuc, f, indent=2, ensure_ascii=False)
     with open(os.path.join(a.cikti, "tahminler.csv"), "w", newline="", encoding="utf-8") as f:

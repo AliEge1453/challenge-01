@@ -125,7 +125,7 @@ def egit(egitim, rng, epok, adim_sayisi, torch):
             opt.zero_grad()
             kayip = kayip_f(model(x), y)
             kayip.backward(); opt.step(); zam.step()
-            toplam += float(kayip)
+            toplam += kayip.item()
         print(f"  epok {e + 1:2d}/{epok}  kayip {toplam / adim_sayisi:.3f}", flush=True)
     model.eval()
     return model
@@ -151,9 +151,9 @@ def degerlendir(model, klipler, torch):
             "klipler": satir}
 
 
-def onnx_yaz(model, yol, torch):
+def onnx_yaz(model, yol, torch, giris_adi="goruntu"):
     os.makedirs(os.path.dirname(os.path.abspath(yol)), exist_ok=True)
-    torch.onnx.export(model, torch.zeros(1, 3, GG.MODEL_BOYUT, GG.MODEL_BOYUT), yol, input_names=["goruntu"],
+    torch.onnx.export(model, torch.zeros(1, 3, GG.MODEL_BOYUT, GG.MODEL_BOYUT), yol, input_names=[giris_adi],
                       output_names=["logit"], opset_version=11, dynamo=False)
     try:  # TIDL ara boyutlari ister (training/tidl_derle.py da yapar)
         import onnx
@@ -163,7 +163,7 @@ def onnx_yaz(model, yol, torch):
         pass
     import onnxruntime as ort
     x = np.random.default_rng(0).random((1, 3, GG.MODEL_BOYUT, GG.MODEL_BOYUT), dtype=np.float32)
-    a = ort.InferenceSession(yol, providers=["CPUExecutionProvider"]).run(None, {"goruntu": x})[0]
+    a = ort.InferenceSession(yol, providers=["CPUExecutionProvider"]).run(None, {giris_adi: x})[0]
     with torch.no_grad():
         b = model(torch.from_numpy(x)).numpy()
     return float(np.abs(a - b).max())

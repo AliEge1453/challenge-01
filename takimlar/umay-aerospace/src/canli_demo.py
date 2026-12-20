@@ -9,6 +9,8 @@
     python3 src/canli_demo.py --goruntu --kamera 0     # GORUNTU kolu: kamera, pervane diski (roi.json)
     python3 src/canli_demo.py --goruntu --stdin --fps 15   # uzaktan: kareler src/kamera_aktar.py'den
     python3 src/canli_demo.py --goruntu --npy a.npy b.npy  # kayitli klipler (src/kamera_kayit.py)
+    python3 src/canli_demo.py --foto --kamera 0        # FOTO kolu: duran pervane kadrajin ortasinda
+    python3 src/canli_demo.py --foto --stdin           # uzaktan: kareler kamera_aktar.py --foto'dan
 
 Akis:
   1. SAGLAM REFERANS AYARI (varsayilan 6 sn): saglam pervane donerken modelin "hasar payi"
@@ -136,27 +138,31 @@ class WavKaynak:
 
 
 class StdinKareKaynak:
-    """Standart girdiden ham gri kareler: her kare KARE x KARE bayt (src/kamera_aktar.py gonderir)."""
+    """Standart girdiden ham kareler (src/kamera_aktar.py gonderir).
 
-    def __init__(self):
+    goruntu: KARE x KARE gri (1 bayt/piksel); foto: KARE x KARE x 3 RGB.
+    """
+
+    def __init__(self, sekil=(GG.KARE, GG.KARE)):
         self.f = sys.stdin.buffer
-        self.boyut = GG.KARE * GG.KARE
+        self.sekil = tuple(sekil)
+        self.boyut = int(np.prod(self.sekil))
         self.ad = "stdin (uzak kamera)"
 
     def oku(self, n):
         b = self.f.read(self.boyut * n)
         if len(b) < self.boyut * n:
             raise StopIteration
-        return np.frombuffer(b, np.uint8).reshape(n, GG.KARE, GG.KARE)
+        return np.frombuffer(b, np.uint8).reshape((n,) + self.sekil)
 
     def kapat(self):
         pass
 
 
 class KameraKaynak:
-    """Karta (ya da bilgisayara) bagli kamera; pervane diski kutusu roi.json'dan."""
+    """Karta (ya da bilgisayara) bagli kamera. isle: kare -> model bicimi (goruntu ya da foto)."""
 
-    def __init__(self, no, roi_yolu):
+    def __init__(self, no, roi_yolu, isle=None):
         import cv2
         self.cv2 = cv2
         self.cap = cv2.VideoCapture(no)
@@ -166,6 +172,7 @@ class KameraKaynak:
         if roi_yolu and os.path.exists(roi_yolu):
             with open(roi_yolu, encoding="utf-8") as f:
                 self.kutu = json.load(f)["disk"]
+        self.isle = isle or (lambda k: GG.on_isle(k, self.kutu))
         self.ad = f"kamera {no}"
 
     def oku(self, n):
@@ -174,7 +181,7 @@ class KameraKaynak:
             ok, k = self.cap.read()
             if not ok:
                 raise StopIteration
-            kareler.append(GG.on_isle(k, self.kutu))
+            kareler.append(self.isle(k))
         return np.stack(kareler)
 
     def kapat(self):
@@ -249,6 +256,29 @@ class GoruntuIsleyici:
     def adim(self):
         self.tampon = np.concatenate([self.tampon[GG.ADIM_KARE:], self.kaynak.oku(GG.ADIM_KARE)])
         return self.model.pencere_logit(self.tampon), GG.hareket(self.tampon)
+
+
+class FotoIsleyici:
+    """Duran pervane: her adimda bir kare (RGB 128x128), tek kare siniflandirilir."""
+    seviye_ad, yok_yazi, ayar_yazi = "Goruntu ayrintisi", "GORUNTU YOK / KAMERA KAPALI", "SAGLAM PERVANE GOSTERILIYOR"
+
+    def __init__(self, a):
+        import foto_girdi as FG
+        from foto_cikarim import FotoSiniflandirici
+        self.FG = FG
+        self.model = FotoSiniflandirici()
+        if a.npy:
+            self.kaynak = NpyKaynak(a.npy, a.ara_sn, a.fps, not a.hizli)
+        elif a.stdin:
+            self.kaynak = StdinKareKaynak((FG.KARE, FG.KARE, 3))
+        else:
+            self.kaynak = KameraKaynak(a.kamera, None, isle=FG.on_isle)
+        self.adim_sn = 1.0 / a.fps
+        self.dolum = 1
+
+    def adim(self):
+        k = self.kaynak.oku(1)[0]
+        return self.model.pencere_logit(k), self.FG.seviye(k)
 
 
 def kaynak_ac(a):
@@ -327,7 +357,8 @@ def main():
     p.add_argument("--sessizlik-mutlak", type=float,
                    help="referans yokken (--ayarsiz) 'ses/hareket yok' esigi "
                         "(ses: RMS, varsayilan 1e-4; goruntu: kare std'si 0-255, varsayilan 3)")
-    p.add_argument("--goruntu", action="store_true", help="ses yerine kamera (pervane diski) ile calis")
+    p.add_argument("--goruntu", action="store_true", help="ses yerine kamera (donen pervane diski) ile calis")
+    p.add_argument("--foto", action="store_true", help="duran pervane (ucus oncesi gorsel kontrol), kamera")
     p.add_argument("--kamera", type=int, default=0, help="--goruntu: kamera numarasi")
     p.add_argument("--roi", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "roi.json"),
                    help="--goruntu --kamera: pervane diski kutusu (src/kamera_kayit.py --roi-sec)")
@@ -340,9 +371,11 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if a.sessizlik_mutlak is None:
-        a.sessizlik_mutlak = 3.0 if a.goruntu else 1e-4
+        a.sessizlik_mutlak = 5.0 if a.foto else 3.0 if a.goruntu else 1e-4
+    if a.foto and a.fps == 15.0:
+        a.fps = 4.0  # duran pervanede saniyede 4 karar yeter
 
-    isleyici = GoruntuIsleyici(a) if a.goruntu else SesIsleyici(a)
+    isleyici = FotoIsleyici(a) if a.foto else GoruntuIsleyici(a) if a.goruntu else SesIsleyici(a)
     model, kaynak, ADIM_SN_ = isleyici.model, isleyici.kaynak, isleyici.adim_sn
     i_h, i_s = model.siniflar.index("pervane_hasarli"), model.siniflar.index("saglam")
     ekran = Ekran(a.ekran == "tam", model.saglayici, kaynak.ad)
